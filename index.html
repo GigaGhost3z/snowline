@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0a2030" />
+  <meta name="description" content="SNOWLINE / 雪线速降 — 一场明亮高山雪谷中的 3D 单板速降。" />
+  <title>SNOWLINE · 雪线速降</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="app">
+    <canvas id="game-canvas" aria-label="SNOWLINE 3D 单板滑雪游戏"></canvas>
+
+    <div class="vignette" aria-hidden="true"></div>
+    <div class="sun-wash" aria-hidden="true"></div>
+    <div class="film-grain" aria-hidden="true"></div>
+    <div class="speed-lines" id="speed-lines" aria-hidden="true"></div>
+    <div class="flash" id="flash" aria-hidden="true"></div>
+
+    <!-- ============ LOADING ============ -->
+    <div id="loading" class="loading">
+      <div class="loading-mark">
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <path d="M9 48 L26 13 L34 30 L42 19 L55 48 Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+          <path d="M5 54 H59" stroke="#ff6b2c" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="loading-word">SNOWLINE</div>
+      <div class="loading-bar"><i></i></div>
+      <div class="loading-note">正在压雪 · PREPARING THE LINE</div>
+    </div>
+
+    <!-- ============ TITLE ============ -->
+    <section id="title-screen" class="screen title-screen">
+      <div class="title-scrim" aria-hidden="true"></div>
+
+      <header class="title-header">
+        <div class="brand-lockup">
+          <span class="brand-glyph">
+            <svg viewBox="0 0 32 32" aria-hidden="true">
+              <path d="M4 25 L13 7 L17.5 17 L21.5 11 L28 25 Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+              <path d="M2 28 H30" stroke="#ff6b2c" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span class="brand-name">SNOWLINE</span>
+        </div>
+        <div class="header-right">
+          <span class="edition">ALPINE FREERIDE · VOL. 01</span>
+          <button class="icon-btn sound-btn" id="sound-btn-title" aria-label="声音开关" title="声音开关">
+            <svg class="icon-sound-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5c1.4 1 2 2.2 2 3.5s-.6 2.5-2 3.5M18.5 6c2 1.6 3 3.6 3 6s-1 4.4-3 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            <svg class="icon-sound-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 9l5 6m0-6-5 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="title-main">
+        <div class="hero-copy">
+          <div class="eyebrow"><span class="eyebrow-line"></span><span>2,480 M · CLEAR SKIES · −6°C</span></div>
+          <h1 class="logo">
+            <span class="logo-main">SNOW<span>LINE</span></span>
+            <span class="logo-sub">雪线速降</span>
+          </h1>
+          <p class="tagline">沿雪线疾驰，追着光，<br/>飞向湖的对岸。</p>
+
+          <div class="start-row">
+            <button id="start-btn" class="cta">
+              <span class="cta-copy"><b>开始滑行</b><small>PRESS ENTER</small></span>
+              <span class="cta-arrow">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-5-5 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+            </button>
+            <div class="start-aside">
+              <span>自动加速</span>
+              <b>11 旗门 · 40 冰晶 · 1 次飞跃</b>
+            </div>
+          </div>
+
+          <div class="stat-strip">
+            <div class="stat"><span>雪道</span><b>1.56<small>KM</small></b></div>
+            <div class="stat"><span>落差</span><b>118<small>M</small></b></div>
+            <div class="stat"><span>旗门</span><b>11</b></div>
+            <div class="stat"><span>冰晶</span><b>40</b></div>
+          </div>
+        </div>
+      </div>
+
+      <footer class="title-footer">
+        <div class="controls-hint">
+          <span class="key">A</span><span class="key">D</span><span class="hint-copy">转向</span>
+          <span class="key wide">SPACE</span><span class="hint-copy">起跳</span>
+          <span class="key wide">SHIFT</span><span class="hint-copy">加速</span>
+          <span class="key wide">ESC</span><span class="hint-copy">暂停</span>
+        </div>
+        <div class="best-line">PERSONAL BEST <b id="title-best">—</b></div>
+      </footer>
+
+      <div class="title-side-note" aria-hidden="true">
+        <span>SNOWLINE DESCENT</span><i></i>
+      </div>
+    </section>
+
+    <!-- ============ HUD ============ -->
+    <div id="hud" class="hud is-hidden" aria-live="polite">
+      <div class="hud-top">
+        <div class="hud-brand">
+          <div class="hud-glyph">
+            <svg viewBox="0 0 32 32" aria-hidden="true">
+              <path d="M4 25 L13 7 L17.5 17 L21.5 11 L28 25 Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+              <path d="M2 28 H30" stroke="#ff6b2c" stroke-width="2.4" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div><b>SNOWLINE</b><small>雪线速降</small></div>
+        </div>
+
+        <div class="hud-center">
+          <div class="timer-wrap">
+            <span class="micro-label">RUN TIME</span>
+            <strong id="timer">00:00.00</strong>
+          </div>
+          <div class="progress-wrap">
+            <div class="progress-rail">
+              <div class="progress-fill" id="progress-fill"></div>
+              <div class="gate-dots" id="gate-dots"></div>
+              <div class="progress-marker" id="progress-marker"><i></i></div>
+            </div>
+            <div class="progress-labels"><span>起点</span><span>湖面飞跃</span><span>终点</span></div>
+          </div>
+        </div>
+
+        <div class="hud-topright">
+          <div class="score-wrap">
+            <span class="micro-label">SCORE</span>
+            <strong id="score">0</strong>
+          </div>
+          <div class="crystal-wrap">
+            <span class="crystal-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 19 8.5 12 22 5 8.5 12 2Z" fill="currentColor"/><path d="m5 8.5 7 3.4 7-3.4M12 2v9.9" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1"/></svg>
+            </span>
+            <strong id="crystal-count">0</strong><small>/ 40</small>
+          </div>
+          <button class="icon-btn pause-btn" id="pause-btn" aria-label="暂停游戏" title="暂停">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6v12M16 6v12" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="hud-left">
+        <div class="speed-panel">
+          <div class="speed-head"><span>SPEED</span><span class="boost-tag">BOOST</span></div>
+          <div class="speed-value"><strong id="speed">0</strong><span>KM/H</span></div>
+          <div class="boost-rail"><i id="boost-fill"></i><em id="boost-ticks"></em></div>
+        </div>
+        <div class="line-hint" id="line-hint">
+          <span class="pulse-dot"></span>
+          <span id="next-gate-label">下一旗门</span>
+          <b id="next-gate-distance">—</b>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <div class="gate-panel">
+          <span class="micro-label">旗门 GATES</span>
+          <div class="gate-number"><strong id="gate-count">0</strong><span>/ 11</span></div>
+        </div>
+        <div class="combo" id="combo"><span>COMBO</span><b>×1</b></div>
+      </div>
+
+      <div class="trick-readout" id="trick-readout">
+        <span>AIRBORNE</span>
+        <strong id="trick-rotation">0°</strong>
+        <em id="trick-name">—</em>
+      </div>
+
+      <div class="hud-bottom">
+        <div class="bottom-hint">
+          <span><b>A</b><b>D</b> 转向</span><span><b>W</b> 收身</span><span><b>S</b> 减速</span><span><b>SPACE</b> 起跳</span><span><b>SHIFT</b> 加速</span>
+        </div>
+        <div class="run-state"><span class="live-dot"></span><span id="run-state-label">雪线已就绪</span></div>
+      </div>
+
+      <div id="toast-layer" class="toast-layer"></div>
+    </div>
+
+    <!-- ============ COUNTDOWN ============ -->
+    <div id="countdown" class="countdown is-hidden" aria-live="assertive">
+      <div class="countdown-ring"></div>
+      <span id="countdown-value">3</span>
+      <small id="countdown-label">GET READY</small>
+    </div>
+
+    <!-- ============ PAUSE ============ -->
+    <section id="pause-screen" class="screen pause-screen is-hidden">
+      <div class="pause-card">
+        <span class="eyebrow"><span class="eyebrow-line"></span>RUN PAUSED</span>
+        <h2>雪线暂停</h2>
+        <p>风停了，旗门还在前方。</p>
+        <div class="pause-actions">
+          <button class="btn-primary" id="resume-btn">继续滑行 <small>ESC</small></button>
+          <button class="btn-ghost" id="pause-restart-btn">重新开始</button>
+          <button class="btn-ghost icon-only" id="pause-sound-btn" aria-label="声音开关"><span class="pause-sound-label">声音</span><svg class="icon-sound-on" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5c1.4 1 2 2.2 2 3.5s-.6 2.5-2 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><svg class="icon-sound-off" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 9l5 6m0-6-5 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+        </div>
+        <div class="pause-meta">用时 <b id="pause-time">00:00.00</b> · 得分 <b id="pause-score">0</b></div>
+      </div>
+    </section>
+
+    <!-- ============ RESULTS ============ -->
+    <section id="results-screen" class="screen results-screen is-hidden">
+      <div class="results-scrim"></div>
+      <div class="results-inner">
+        <div class="results-head">
+          <span class="eyebrow"><span class="eyebrow-line"></span>RUN COMPLETE · SNOWLINE</span>
+          <h2>抵达对岸<span>。</span></h2>
+          <p>你沿着雪线飞越了湖面，把冬天留在身后。</p>
+        </div>
+
+        <div class="results-body">
+          <div class="rank-card">
+            <span>RANK</span>
+            <b id="result-rank">S</b>
+            <small id="result-rank-note">漂亮的雪线</small>
+          </div>
+          <div class="result-stats">
+            <div class="result-stat hero"><span>总得分</span><b id="result-score">0</b><small id="best-badge" class="best-badge is-hidden">NEW BEST</small></div>
+            <div class="result-stat"><span>用时</span><b id="result-time">00:00.00</b></div>
+            <div class="result-stat"><span>旗门</span><b id="result-gates">0 / 11</b></div>
+            <div class="result-stat"><span>冰晶</span><b id="result-crystals">0 / 40</b></div>
+            <div class="result-stat"><span>最高速度</span><b id="result-speed">0 <small>KM/H</small></b></div>
+            <div class="result-stat trick"><span>最佳动作</span><b id="result-trick">—</b></div>
+          </div>
+        </div>
+
+        <div class="results-footer">
+          <button class="cta compact" id="restart-btn">
+            <span class="cta-copy"><b>再滑一次</b><small>PRESS ENTER</small></span>
+            <span class="cta-arrow"><svg viewBox="0 0 24 24"><path d="M20 12H5m5-5-5 5 5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          </button>
+          <div class="results-best">PERSONAL BEST <b id="result-best">—</b></div>
+        </div>
+      </div>
+      <div class="results-stamp" id="new-best-stamp" aria-hidden="true">NEW<br/>LINE</div>
+    </section>
+
+    <!-- ============ TOUCH ============ -->
+    <div id="touch-controls" class="touch-controls" aria-hidden="true">
+      <div class="touch-steer">
+        <button data-touch="left" aria-label="向左"><svg viewBox="0 0 24 24"><path d="M15 5 8 12l7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button data-touch="right" aria-label="向右"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </div>
+      <div class="touch-actions">
+        <button data-touch="boost" class="touch-boost" aria-label="加速">BOOST</button>
+        <button data-touch="jump" class="touch-jump" aria-label="起跳">JUMP</button>
+      </div>
+    </div>
+
+    <div class="orientation-note" id="orientation-note">横屏体验更佳 · ROTATE FOR THE FULL DESCENT</div>
+  </div>
+
+  <script src="./game.js"></script>
+</body>
+</html>
